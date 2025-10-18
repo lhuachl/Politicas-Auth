@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using NetIdentity.Models;
+using System.Security.Claims;
 
 namespace NetIdentity.Controllers
 {
@@ -53,21 +54,25 @@ namespace NetIdentity.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Register(string email, string password, DateTime fechaNacimiento, string nombreCompleto)
+        public async Task<IActionResult> Register(string email, string password, DateTime fechaNacimiento, string nombreCompleto, string genero)
         {
             var user = new ApplicationUser
             {
                 UserName = email,
                 Email = email,
                 FechaNacimiento = fechaNacimiento,
-                NombreCompleto = nombreCompleto
+                NombreCompleto = nombreCompleto,
+                genero = genero
             };
 
             var result = await _userManager.CreateAsync(user, password);
             if (result.Succeeded)
             {
                 await _userManager.AddClaimAsync(user,
-                    new System.Security.Claims.Claim("FechaNacimiento", fechaNacimiento.ToString("yyyy-MM-dd")));
+                    new Claim("FechaNacimiento", fechaNacimiento.ToString("yyyy-MM-dd")));
+                
+                await _userManager.AddClaimAsync(user,
+                    new Claim("Genero", genero));
 
                 await _signInManager.SignInAsync(user, isPersistent: false);
                 return RedirectToAction("Index", "Home");

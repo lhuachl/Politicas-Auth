@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using NetIdentity.Data;
 using NetIdentity.Models;
+using Microsoft.AspNetCore.Authorization;
+using NetIdentity.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +25,9 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
+
+// Registrar el handler de autorización por género
+builder.Services.AddSingleton<IAuthorizationHandler, GeneroAuthorizationHandler>();
 
 builder.Services.AddAuthorization(options =>
 {
@@ -48,6 +53,18 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("AdminOUsuario", policy =>
         policy.RequireRole("Admin", "Usuario"));
 
+    // Políticas de género
+    options.AddPolicy("SoloMasculino", policy =>
+        policy.Requirements.Add(new GeneroRequirement("Masculino", "M")));
+
+    options.AddPolicy("SoloFemenino", policy =>
+        policy.Requirements.Add(new GeneroRequirement("Femenino", "F")));
+
+    options.AddPolicy("MasculinoOFemenino", policy =>
+        policy.Requirements.Add(new GeneroRequirement("Masculino", "M", "Femenino", "F")));
+
+    options.AddPolicy("TodosLosGeneros", policy =>
+        policy.Requirements.Add(new GeneroRequirement("Masculino", "M", "Femenino", "F", "Otro", "O")));
 });
 
 
