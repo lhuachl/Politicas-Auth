@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using NetIdentity.Data;
 using NetIdentity.Models;
+using NetIdentity.Services;
 using Microsoft.AspNetCore.Authorization;
 using NetIdentity.Authorization;
 
@@ -13,8 +15,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-//builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-//    .AddEntityFrameworkStores<ApplicationDbContext>();
+// Configurar Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequireDigit = true;
@@ -22,13 +23,28 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireUppercase = true;
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequiredLength = 6;
+    options.SignIn.RequireConfirmedAccount = false;
 })
 .AddEntityFrameworkStores<ApplicationDbContext>()
 .AddDefaultTokenProviders();
 
+// Configurar autenticación con cookies
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+    options.SlidingExpiration = true;
+});
+
+// Registrar servicios de autorización (Inyección de dependencias)
+builder.Services.AddScoped<IUserAuthorizationService, UserAuthorizationService>();
+
 // Registrar el handler de autorización por género
 builder.Services.AddSingleton<IAuthorizationHandler, GeneroAuthorizationHandler>();
 
+// Configurar políticas de autorización
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("menoresEdad", policy =>
@@ -67,17 +83,16 @@ builder.Services.AddAuthorization(options =>
         policy.Requirements.Add(new GeneroRequirement("Masculino", "M", "Femenino", "F", "Otro", "O")));
 });
 
-
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+// Inicializar datos de prueba
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     await SeedData.Initialize(services);
 }
-
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -87,7 +102,6 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -96,11 +110,12 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// Agregar autenticación y autorización
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
-//app.MapRazorPages();
 
 app.Run();

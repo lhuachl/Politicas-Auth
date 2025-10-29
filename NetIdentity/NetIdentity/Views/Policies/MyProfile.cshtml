@@ -1,0 +1,60 @@
+@model NetIdentity.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Mi Perfil";
+}
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información de Perfil</h5>
+                </div>
+                <div class="card-body">
+                    <div class="form-group mb-3">
+                        <label class="form-label"><strong>Correo Electrónico:</strong></label>
+                        <p class="form-control-plaintext">@Model?.Email</p>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label"><strong>Nombre Completo:</strong></label>
+                        <p class="form-control-plaintext">@Model?.NombreCompleto</p>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label"><strong>Fecha de Nacimiento:</strong></label>
+                        <p class="form-control-plaintext">@Model?.FechaNacimiento.ToString("dd/MM/yyyy")</p>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label class="form-label"><strong>Género:</strong></label>
+                        <p class="form-control-plaintext">
+                            @(Model?.genero switch 
+                            {
+                                "M" => "Masculino",
+                                "F" => "Femenino",
+                                "O" => "Otro",
+                                _ => Model?.genero
+                            })
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Mis Roles</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group">
+                        @foreach (var role in ViewBag.Roles)
+                        {
+                            <li class="list-group-item">
+                                <span class="badge bg-primary">@role</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

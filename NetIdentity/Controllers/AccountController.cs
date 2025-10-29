@@ -33,6 +33,8 @@ namespace NetIdentity.Controllers
                 var result = await _signInManager.PasswordSignInAsync(user, password, false, false);
                 if (result.Succeeded)
                 {
+                    // Añadir claims al signin
+                    await _signInManager.RefreshSignInAsync(user);
                     return RedirectToAction("Index", "Home");
                 }
             }
@@ -68,11 +70,15 @@ namespace NetIdentity.Controllers
             var result = await _userManager.CreateAsync(user, password);
             if (result.Succeeded)
             {
+                // Agregar claims
                 await _userManager.AddClaimAsync(user,
                     new Claim("FechaNacimiento", fechaNacimiento.ToString("yyyy-MM-dd")));
                 
                 await _userManager.AddClaimAsync(user,
                     new Claim("Genero", genero));
+
+                // Asignar rol por defecto
+                await _userManager.AddToRoleAsync(user, "Usuario");
 
                 await _signInManager.SignInAsync(user, isPersistent: false);
                 return RedirectToAction("Index", "Home");
@@ -90,5 +96,4 @@ namespace NetIdentity.Controllers
             return View();
         }
     }
-
 }

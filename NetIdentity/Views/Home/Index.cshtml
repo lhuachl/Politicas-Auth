@@ -1,75 +1,161 @@
-﻿@* @{
-    ViewData["Title"] = "Home Page";
-}
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
- *@
-@{
+﻿@{
     ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Bienvenido a ProyectoMVC</h1>
-    <p class="lead">Plataforma educativa para menores de edad</p>
+<div class="container py-5">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="alert alert-success" role="alert">
+            <h4 class="alert-heading">¡Bienvenido!</h4>
+            <p>Hola <strong>@User.Identity.Name</strong>, estás autenticado en el sistema.</p>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Tu Perfil</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Email:</strong> @User.Identity.Name</p>
+                        <p><strong>Roles:</strong> 
+                            @{
+                                var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value);
+                                if (roles.Any())
+                                {
+                                    foreach (var role in roles)
+                                    {
+                                        <span class="badge bg-info">@role</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Sin roles</span>
+                                }
+                            }
+                        </p>
+                        <a asp-controller="Policies" asp-action="MyProfile" class="btn btn-outline-primary">Ver Perfil Completo</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Panel de Control</h5>
+                    </div>
+                    <div class="card-body">
+                        <a asp-controller="Policies" asp-action="UserDashboard" class="btn btn-success mb-2">Dashboard</a>
+                        <a asp-controller="Home" asp-action="Privacy" class="btn btn-info mb-2">Mi Información</a>
+                        <form method="post" asp-controller="Account" asp-action="Logout" class="d-inline">
+                            <button type="submit" class="btn btn-danger">Cerrar Sesión</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card border-warning">
+                        <div class="card-header bg-warning">
+                            <h5 class="mb-0">Panel Administrativo</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Como administrador, tienes acceso a funciones especiales.</p>
+                            <a asp-controller="Policies" asp-action="AdminOnly" class="btn btn-warning">Panel Admin</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Contenido Disponible</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @{
+                                var fechaNacClaim = User.FindFirst("FechaNacimiento")?.Value;
+                                bool esMenuor = false;
+                                
+                                if (!string.IsNullOrEmpty(fechaNacClaim) && DateTime.TryParse(fechaNacClaim, out DateTime fechaNac))
+                                {
+                                    int edad = DateTime.Today.Year - fechaNac.Year;
+                                    if (fechaNac.Date > DateTime.Today.AddYears(-edad)) edad--;
+                                    esMenuor = edad < 18;
+                                }
+                                
+                                if (esMenuor)
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <a href="@Url.Action("ContentForMinors", "Policies")" class="btn btn-outline-info w-100">
+                                            <i class="bi bi-play-circle"></i> Contenido para Menores
+                                        </a>
+                                    </div>
+                                }
+                            }
+                            <div class="col-md-6 mb-3">
+                                <a href="@Url.Action("PublicInfo", "Policies")" class="btn btn-outline-secondary w-100">
+                                    <i class="bi bi-info-circle"></i> Información del Sistema
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">Bienvenido</h4>
+            <p>Por favor inicia sesión o regístrate para acceder al sistema.</p>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">¿Tienes cuenta?</h5>
+                        <p class="card-text">Inicia sesión con tu correo y contraseña</p>
+                        <a asp-controller="Account" asp-action="Login" class="btn btn-primary">Iniciar Sesión</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">¿Nuevo usuario?</h5>
+                        <p class="card-text">Crea una cuenta nueva para acceder</p>
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-success">Registrarse</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card bg-light">
+                    <div class="card-header">
+                        <h5 class="mb-0">Acerca del Sistema</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>
+                            Este sistema implementa autenticación y autorización basado en ASP.NET Core Identity
+                            con políticas granulares de acceso según roles, edad y género.
+                        </p>
+                        <a asp-controller="Policies" asp-action="PublicInfo" class="btn btn-outline-info">
+                            Ver Información del Sistema
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
-
-<div class="row mt-5">
-    <div class="col-md-4">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <h2>🎮</h2>
-                <h3>Juegos</h3>
-                <p>Juegos educativos y aventuras diseñadas para aprender mientras te diviertes.</p>
-                @if (User.Identity.IsAuthenticated)
-                {
-                    <a asp-controller="Juegos" asp-action="Index" class="btn btn-primary">Ir a Juegos</a>
-                }
-                else
-                {
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary">Inicia sesión</a>
-                }
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <h2>📚</h2>
-                <h3>Actividades</h3>
-                <p>Deportes, tareas escolares y actividades para desarrollar tus habilidades.</p>
-                @if (User.Identity.IsAuthenticated)
-                {
-                    <a asp-controller="Actividades" asp-action="Index" class="btn btn-success">Ir a Actividades</a>
-                }
-                else
-                {
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-success">Inicia sesión</a>
-                }
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <h2>🔒</h2>
-                <h3>Seguro y Protegido</h3>
-                <p>Contenido apropiado para menores de 18 años con control de acceso por edad.</p>
-                <a asp-controller="Home" asp-action="Privacy" class="btn btn-info">Privacidad</a>
-            </div>
-        </div>
-    </div>
-</div>
-
-@if (!User.Identity.IsAuthenticated)
-{
-    <div class="alert alert-info mt-5 text-center">
-        <h4>¿Listo para comenzar?</h4>
-        <p>Crea tu cuenta para acceder a todo el contenido</p>
-        <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg">Registrarse Ahora</a>
-    </div>
-}

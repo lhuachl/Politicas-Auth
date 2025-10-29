@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "Información Pública";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-warning" role="alert">
+        <h4 class="alert-heading">Información Pública</h4>
+        <p>Esta página es accesible para todos sin autenticación.</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5>Políticas de Acceso del Sistema</h5>
+        </div>
+        <div class="card-body">
+            <h6>Roles Disponibles:</h6>
+            <ul>
+                <li><strong>Admin:</strong> Acceso total al sistema</li>
+                <li><strong>Moderador:</strong> Gestión de contenido</li>
+                <li><strong>Usuario:</strong> Acceso a funciones básicas</li>
+            </ul>
+
+            <h6 class="mt-4">Políticas Implementadas:</h6>
+            <ul>
+                <li><strong>SoloAdmin:</strong> Solo para administradores</li>
+                <li><strong>AdminOUsuario:</strong> Para administradores o usuarios registrados</li>
+                <li><strong>menoresEdad:</strong> Para usuarios menores de 18 años</li>
+                <li><strong>SoloMasculino:</strong> Solo para usuarios masculinos</li>
+                <li><strong>SoloFemenino:</strong> Solo para usuarios femeninos</li>
+                <li><strong>MasculinoOFemenino:</strong> Para usuarios masculinos o femeninos</li>
+                <li><strong>TodosLosGeneros:</strong> Para todos los géneros</li>
+            </ul>
+
+            <h6 class="mt-4">Usuarios de Prueba:</h6>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Contraseña</th>
+                        <th>Rol</th>
+                        <th>Género</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>admin@test.com</td>
+                        <td>Admin123!</td>
+                        <td><span class="badge bg-danger">Admin</span></td>
+                        <td>Masculino (M)</td>
+                    </tr>
+                    <tr>
+                        <td>menor@test.com</td>
+                        <td>Menor123!</td>
+                        <td><span class="badge bg-info">Usuario</span></td>
+                        <td>Masculino (M)</td>
+                    </tr>
+                    <tr>
+                        <td>mayor@test.com</td>
+                        <td>Mayor123!</td>
+                        <td><span class="badge bg-info">Usuario</span></td>
+                        <td>Femenino (F)</td>
+                    </tr>
+                    <tr>
+                        <td>moderador@test.com</td>
+                        <td>Moderador123!</td>
+                        <td><span class="badge bg-warning">Moderador</span></td>
+                        <td>Otro (O)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

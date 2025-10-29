@@ -14,19 +14,26 @@ namespace NetIdentity.Controllers
             _logger = logger;
         }
 
+        [AllowAnonymous]
         public IActionResult Index()
         {
             return View();
         }
 
-        //[Authorize(Roles = "Admin, Administrador")]
-        //[Authorize(Policy = "MenoresEdad")]
-        [Authorize]
+        /// <summary>
+        /// Solo accesible para usuarios autenticados
+        /// </summary>
+        [Authorize(Policy = "AdminOUsuario")]
         public IActionResult Privacy()
         {
+            _logger.LogInformation($"Usuario {User.Identity?.Name} accedió a Privacy");
             return View();
         }
 
+        /// <summary>
+        /// Página de acceso denegado
+        /// </summary>
+        [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
